@@ -1,0 +1,26 @@
+name = "cloudflare-mcp-template-test"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+main = "build/worker.js"
+
+[vars]
+MCP_SERVER_NAME = "template-test"
+
+[observability]
+enabled = true
+
+[env.development]
+name = "cloudflare-mcp-template-test-dev"
+vars = { MCP_SERVER_NAME = "cloudflare-mcp-template-test-dev" }
+
+[env.staging]
+name = "cloudflare-mcp-template-test-staging"
+vars = { MCP_SERVER_NAME = "cloudflare-mcp-template-test-staging" }
+
+[env.production]
+name = "cloudflare-mcp-template-test"
+vars = { MCP_SERVER_NAME = "cloudflare-mcp-template-test" }
+
+# Secrets (set via wrangler secret put):
+# - API_KEY (provider-specific, optional for example provider)
+# - BEARER_TOKEN (optional, for auth)

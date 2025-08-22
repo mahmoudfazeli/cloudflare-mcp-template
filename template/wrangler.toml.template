@@ -1,0 +1,23 @@
+name = "{{PROJECT_NAME}}"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+main = "build/worker.js"
+
+[observability]
+enabled = true
+
+[env.development]
+name = "{{PROJECT_NAME}}-dev"
+vars = { MCP_SERVER_NAME = "{{PROJECT_NAME}}-dev" }
+
+[env.staging]
+name = "{{PROJECT_NAME}}-staging"
+vars = { MCP_SERVER_NAME = "{{PROJECT_NAME}}-staging" }
+
+[env.production]
+name = "{{PROJECT_NAME}}"
+vars = { MCP_SERVER_NAME = "{{PROJECT_NAME}}" }
+
+# Secrets (set via wrangler secret put):
+# - API_KEY (provider-specific, required)
+# - BEARER_TOKEN (optional, for auth)
