@@ -5,9 +5,14 @@ A reusable template for creating **Cloudflare Workers** that serve **Model Conte
 ## 🚀 Quick Start
 
 ```bash
-# Copy template files
-cp -r template/* your-mcp-project/
-cd your-mcp-project/
+# Clone this template repository
+git clone https://github.com/mahmoudfazeli/cloudflare-mcp-template.git
+cd cloudflare-mcp-template
+
+# Copy template files to your new project directory
+mkdir ../your-mcp-project
+cp -r template/* ../your-mcp-project/
+cd ../your-mcp-project/
 
 # Set up for your project  
 sed 's/{{PROJECT_NAME}}/your-project-name/g' package.json.template > package.json
@@ -50,25 +55,28 @@ Visit http://localhost:8787/ to see the running server with example tools.
 template/
 ├── src/
 │   ├── worker.ts              # Generic worker entry point
-│   ├── transport/             # HTTP/WebSocket MCP transport
-│   │   ├── http.ts           # Streamable HTTP transport
-│   │   └── ws.ts             # WebSocket transport (optional)
+│   ├── transport/             # MCP transport layer
+│   │   └── http.ts           # Streamable HTTP transport
 │   ├── lib/                   # Utilities
 │   │   ├── http.ts           # CORS, JSON responses
-│   │   └── errors.ts         # Error handling & mapping
+│   │   ├── errors.ts         # Error handling & mapping
+│   │   └── oauth.ts          # OAuth 2.1 with DCR
 │   ├── config/               # Configuration
 │   │   └── index.ts          # Environment validation
 │   ├── core/                 # MCP Server
 │   │   └── registry.ts       # Generic server factory
 │   ├── types/                # TypeScript types
 │   │   └── runtime.ts        # Env, Provider interfaces
+│   ├── remote/               # Compatibility layer
+│   │   └── node-compat.ts    # Node.js compatibility shims
 │   └── providers/example/    # Example provider
 │       ├── index.ts          # Provider implementation
 │       ├── factory.ts        # Tool registration
 │       └── api.ts            # API client
 ├── scripts/                  # Build & deployment
 │   ├── deploy.ts            # Environment-aware deployment
-│   └── inject-version.ts    # Build-time version injection
+│   ├── inject-version.ts    # Build-time version injection
+│   └── setup-oauth.ts       # OAuth 2.1 KV namespace setup
 ├── docs/                    # Documentation
 │   ├── USAGE.md            # Quick start guide
 │   ├── PROVIDERS.md        # How to create providers
