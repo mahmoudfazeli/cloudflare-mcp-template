@@ -20,19 +20,25 @@
    npm install
    ```
 
-4. **Test the example provider:**
+4. **Set up OAuth 2.1 infrastructure:**
+   ```bash
+   npm run setup-oauth
+   # Creates KV namespaces for OAuth client storage across all environments
+   ```
+
+5. **Test the example provider:**
    ```bash
    npm run dev
    # Server runs at http://localhost:8787
    ```
 
-5. **Configure your provider:**
+6. **Configure your provider:**
    - Edit `src/providers/your-provider/` 
    - Implement `MCPServerFactory` interface
    - Add tools and API client
    - Update `src/worker.ts` to use your provider
 
-6. **Deploy:**
+7. **Deploy:**
    ```bash
    # Set required secrets (if needed by your provider)
    wrangler secret put API_KEY --env development
@@ -53,8 +59,11 @@ npm run dev
 # Health check
 curl http://localhost:8787/
 
-# Initialize MCP (note: requires proper MCP headers)
-curl -X POST http://localhost:8787/mcp \
+# Test OAuth 2.1 metadata
+curl http://localhost:8787/.well-known/oauth-authorization-server
+
+# Initialize MCP (note: requires proper MCP headers) 
+curl -X POST http://localhost:8787/ \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -H "MCP-Protocol-Version: 2024-11-05" \
@@ -77,9 +86,33 @@ curl -X POST http://localhost:8787/mcp \
 
 ## Integration with Claude
 
-1. In Claude settings, add new MCP server
-2. Use stable server name: `your-project-dev` (development) or `your-project` (production)
-3. Use endpoint: `https://your-project-dev.your-account.workers.dev/mcp`
+### Claude Desktop
+Add to your `claude_desktop_config.json`:
+```json
+{
+  "mcpServers": {
+    "your-project": {
+      "command": "npx",
+      "args": [
+        "@modelcontextprotocol/client-fetch",
+        "https://your-project.your-account.workers.dev"
+      ]
+    }
+  }
+}
+```
+
+### Claude.ai Web/Mobile Connector
+Use the "Add Custom Connector" option with:
+- **Server URL**: `https://your-project.your-account.workers.dev`
+- **OAuth Client ID**: Leave empty (uses Dynamic Client Registration)
+- **OAuth Client Secret**: Leave empty (uses Dynamic Client Registration)
+
+**OAuth 2.1 Features:**
+- Automatic client registration via `/register` endpoint
+- No manual OAuth setup required
+- Secure credential storage in Cloudflare KV
+- MCP specification compliant authentication
 
 ## Next Steps
 

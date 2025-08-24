@@ -1,11 +1,27 @@
 // Runtime types for Cloudflare Workers MCP template
 
+// Cloudflare Workers KV types
+interface KVNamespace {
+    get(
+        key: string,
+        options?: { type: 'text' | 'json' | 'arrayBuffer' | 'stream' },
+    ): Promise<string | null>
+    put(
+        key: string,
+        value: string | ArrayBuffer | ArrayBufferView | ReadableStream,
+        options?: any,
+    ): Promise<void>
+    delete(key: string): Promise<void>
+    list(options?: any): Promise<{ keys: { name: string }[] }>
+}
+
 export interface Env {
     API_KEY?: string // Provider-specific API key
     BEARER_TOKEN?: string
     MCP_SERVER_NAME?: string
     ENABLE_WS?: string
     CORS_ORIGINS?: string
+    OAUTH_CLIENTS: KVNamespace // OAuth 2.1 client credential storage
     // Add other provider-specific env vars as needed
 }
 

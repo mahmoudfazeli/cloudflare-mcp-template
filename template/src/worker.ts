@@ -2,6 +2,7 @@ import { validateConfig } from './config/index.js'
 import { createMcpServer } from './core/registry.js'
 import { AppError, errorToResponse } from './lib/errors.js'
 import { corsHeaders, jsonResponse, textResponse } from './lib/http.js'
+import { getAuthorizationServerMetadata, handleClientRegistration } from './lib/oauth.js'
 import { exampleProvider } from './providers/example/index.js'
 import { handleHttpMcp } from './transport/http.js'
 import type { Env, RequestContext } from './types/runtime.js'
@@ -27,6 +28,33 @@ export default {
                 })
             }
 
+            // OAuth Authorization Server Metadata (MCP spec requirement)
+            if (
+                request.method === 'GET' &&
+                url.pathname === '/.well-known/oauth-authorization-server'
+            ) {
+                return getAuthorizationServerMetadata(url.origin)
+            }
+
+            // OAuth Authorization endpoint (placeholder)
+            if (request.method === 'GET' && url.pathname === '/authorize') {
+                return new Response('OAuth authorization not fully implemented yet', {
+                    status: 501,
+                })
+            }
+
+            // OAuth Token endpoint (placeholder)
+            if (request.method === 'POST' && url.pathname === '/token') {
+                return new Response('OAuth token exchange not fully implemented yet', {
+                    status: 501,
+                })
+            }
+
+            // OAuth Dynamic Client Registration endpoint
+            if (request.method === 'POST' && url.pathname === '/register') {
+                return handleClientRegistration(request, env, reqId)
+            }
+
             // Health endpoint
             if (request.method === 'GET' && url.pathname === '/') {
                 return jsonResponse(200, {
@@ -37,6 +65,11 @@ export default {
                     timestamp: new Date().toISOString(),
                     webSocketEnabled: config.enableWebSocket,
                     serverName: config.serverName,
+                    oauth: {
+                        enabled: true,
+                        dynamicClientRegistration: true,
+                        metadataUrl: `${url.origin}/.well-known/oauth-authorization-server`,
+                    },
                 })
             }
 

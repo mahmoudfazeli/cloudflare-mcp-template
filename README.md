@@ -13,8 +13,13 @@ cd your-mcp-project/
 sed 's/{{PROJECT_NAME}}/your-project-name/g' package.json.template > package.json
 sed 's/{{PROJECT_NAME}}/your-project-name/g' wrangler.toml.template > wrangler.toml
 
-# Install and test
+# Install dependencies
 npm install
+
+# Set up OAuth 2.1 infrastructure (creates KV namespaces)
+npm run setup-oauth
+
+# Test locally
 npm run dev
 ```
 
@@ -112,16 +117,24 @@ npm run deploy:production
 - ✅ **Tools/Call** - Parameterized tool execution
 - ✅ **Error Handling** - Proper JSON-RPC error responses
 
+### OAuth 2.1 Authentication
+- ✅ **Dynamic Client Registration** - No manual OAuth setup needed
+- ✅ **MCP Specification Compliant** - Follows official auth standards
+- ✅ **Secure Credential Storage** - KV namespace isolation per environment
+- ✅ **Claude.ai Compatible** - Works with web/mobile connectors out-of-the-box
+
 ### Cloudflare Workers Optimized
 - ✅ **Stateless Transport** - No session persistence needed
 - ✅ **Node.js Compatibility** - Shims for MCP SDK
 - ✅ **Build-time Version** - No runtime file system access
 - ✅ **Professional Deployment** - Git metadata tracking
+- ✅ **Multi-Environment Setup** - Development/staging/production ready
 
 ### Claude Integration Ready
 - ✅ **WebSocket Support** - Optional for Claude web UI
 - ✅ **CORS Headers** - Proper cross-origin handling
 - ✅ **Stable URLs** - No connector reconfiguration needed
+- ✅ **OAuth 2.1 DCR** - Leave OAuth fields empty, authentication handled automatically
 
 ## 🎯 Use Cases
 

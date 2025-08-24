@@ -7,6 +7,7 @@
         "build": "npm run inject-version && npm run build-tsc",
         "build-tsc": "npx tsc",
         "inject-version": "npx tsx scripts/inject-version.ts",
+        "setup-oauth": "npx tsx scripts/setup-oauth.ts",
         "dev": "wrangler dev",
         "deploy": "npm run build && npx tsx scripts/deploy.ts development",
         "deploy:development": "npm run build && npx tsx scripts/deploy.ts development",
