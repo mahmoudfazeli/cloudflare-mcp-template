@@ -13,28 +13,24 @@ In October 2025 the MCP specification added OAuth 2.1 with Dynamic Client Regist
 
 ## Architecture
 
-```
-Claude.ai / MCP Client
-        │
-        │  HTTP (Streamable MCP transport)
-        ▼
-┌─────────────────────────────────────────┐
-│          Cloudflare Worker              │
-│                                         │
-│  ┌──────────┐   ┌────────────────────┐  │
-│  │  OAuth   │   │   MCP Transport    │  │
-│  │  2.1 DCR │   │  (tools/list,      │  │
-│  │  /register   │   tools/call)      │  │
-│  └──────────┘   └────────┬───────────┘  │
-│                           │              │
-│                  ┌────────▼───────────┐  │
-│                  │  Provider Plugin   │  │
-│                  │  (MCPProvider API) │  │
-│                  └────────┬───────────┘  │
-└───────────────────────────┼─────────────┘
-                            │
-                    External REST API
-                 (Todoist, GitHub, Notion, …)
+```mermaid
+flowchart TD
+    A["Claude.ai / MCP Client"] -->|HTTP · Streamable MCP transport| B
+
+    subgraph B["Cloudflare Worker"]
+        direction TB
+        C["OAuth 2.1 DCR\n/register"]
+        D["MCP Transport\ntools/list · tools/call"] --> E["Provider Plugin\nMCPProvider API"]
+    end
+
+    E --> F["External REST API\nTodoist · GitHub · Notion · …"]
+
+    style B fill:#1a1a2e,stroke:#f38020,stroke-width:2px
+    style A fill:#2d1b69,stroke:#8b5cf6,color:#fff
+    style C fill:#1e3a5f,stroke:#3178c6,color:#fff
+    style D fill:#1e3a5f,stroke:#3178c6,color:#fff
+    style E fill:#1e3a5f,stroke:#3178c6,color:#fff
+    style F fill:#1a3a2e,stroke:#22c55e,color:#fff
 ```
 
 ## 🚀 Quick Start
