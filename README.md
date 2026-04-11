@@ -1,161 +1,103 @@
 # Cloudflare MCP Template
 
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
+![MCP](https://img.shields.io/badge/MCP-OAuth%202.1-8b5cf6)
+
 A reusable template for creating **Cloudflare Workers** that serve **Model Context Protocol (MCP)** servers with a **provider plugin system**.
+
+## Why I built this
+
+In October 2025 the MCP specification added OAuth 2.1 with Dynamic Client Registration — meaning Claude.ai could connect to MCP servers without users manually configuring OAuth credentials. Almost no public templates implemented this correctly. I built this to capture that pattern before it became standard: stateless edge deployment on Cloudflare Workers, a clean provider plugin interface so any REST API can be wired in under 30 minutes, and full OAuth 2.1 compliance out of the box. The goal was a template I could clone and have a production MCP server running in under an hour.
+
+## Architecture
+
+```
+Claude.ai / MCP Client
+        │
+        │  HTTP (Streamable MCP transport)
+        ▼
+┌─────────────────────────────────────────┐
+│          Cloudflare Worker              │
+│                                         │
+│  ┌──────────┐   ┌────────────────────┐  │
+│  │  OAuth   │   │   MCP Transport    │  │
+│  │  2.1 DCR │   │  (tools/list,      │  │
+│  │  /register   │   tools/call)      │  │
+│  └──────────┘   └────────┬───────────┘  │
+│                           │              │
+│                  ┌────────▼───────────┐  │
+│                  │  Provider Plugin   │  │
+│                  │  (MCPProvider API) │  │
+│                  └────────┬───────────┘  │
+└───────────────────────────┼─────────────┘
+                            │
+                    External REST API
+                 (Todoist, GitHub, Notion, …)
+```
 
 ## 🚀 Quick Start
 
 ```bash
-# Clone this template repository
 git clone https://github.com/mahmoudfazeli/cloudflare-mcp-template.git
 cd cloudflare-mcp-template
 
-# Copy template files to your new project directory
 mkdir ../your-mcp-project
 cp -r template/* ../your-mcp-project/
 cd ../your-mcp-project/
 
-# Set up for your project  
 sed 's/{{PROJECT_NAME}}/your-project-name/g' package.json.template > package.json
 sed 's/{{PROJECT_NAME}}/your-project-name/g' wrangler.toml.template > wrangler.toml
 
-# Install dependencies
 npm install
-
-# Set up OAuth 2.1 infrastructure (creates KV namespaces)
-npm run setup-oauth
-
-# Test locally
-npm run dev
+npm run setup-oauth   # creates KV namespaces for OAuth credential storage
+npm run dev           # http://localhost:8787
 ```
-
-Visit http://localhost:8787/ to see the running server with example tools.
 
 ## 🎯 What You Get
 
-### 🔌 **Provider Plugin System**
-- **Easy API Integration**: Connect to any REST API or service
-- **Example Provider**: Working ping/echo/status tools out of the box
-- **Clean Interfaces**: `MCPProvider` and `MCPServerFactory` patterns
+### 🔌 Provider Plugin System
+- **Easy API integration**: implement `MCPProvider` to connect any REST API
+- **Example provider**: working ping/echo/status tools out of the box
+- **Clean interfaces**: `MCPProvider` and `MCPServerFactory` patterns
 
-### 🏗️ **Production-Ready Architecture** 
-- **Modular Design**: Reusable transport, config, error handling
-- **Stable Naming**: Environment-specific server names (`project-dev`, `project-staging`, `project`)
-- **Professional Deployment**: SemVer tracking with git metadata
-- **TypeScript Strict**: Full type safety and validation
+### 🔐 OAuth 2.1 — Zero Config for Claude.ai
+- **Dynamic Client Registration**: Claude.ai connects without manual OAuth setup
+- **MCP spec compliant**: follows the March 2026 authorization specification
+- **KV-backed credential storage**: isolated per environment
 
-### 📋 **Complete Setup**
-- **Build Scripts**: Version injection, TypeScript compilation
-- **Documentation**: Usage guides and provider creation
-- **Testing**: curl examples and local development
-- **CORS & Auth**: Production security features
-
-## 📁 Template Structure
-
-```
-template/
-├── src/
-│   ├── worker.ts              # Generic worker entry point
-│   ├── transport/             # MCP transport layer
-│   │   └── http.ts           # Streamable HTTP transport
-│   ├── lib/                   # Utilities
-│   │   ├── http.ts           # CORS, JSON responses
-│   │   ├── errors.ts         # Error handling & mapping
-│   │   └── oauth.ts          # OAuth 2.1 with DCR
-│   ├── config/               # Configuration
-│   │   └── index.ts          # Environment validation
-│   ├── core/                 # MCP Server
-│   │   └── registry.ts       # Generic server factory
-│   ├── types/                # TypeScript types
-│   │   └── runtime.ts        # Env, Provider interfaces
-│   ├── remote/               # Compatibility layer
-│   │   └── node-compat.ts    # Node.js compatibility shims
-│   └── providers/example/    # Example provider
-│       ├── index.ts          # Provider implementation
-│       ├── factory.ts        # Tool registration
-│       └── api.ts            # API client
-├── scripts/                  # Build & deployment
-│   ├── deploy.ts            # Environment-aware deployment
-│   ├── inject-version.ts    # Build-time version injection
-│   └── setup-oauth.ts       # OAuth 2.1 KV namespace setup
-├── docs/                    # Documentation
-│   ├── USAGE.md            # Quick start guide
-│   ├── PROVIDERS.md        # How to create providers
-│   └── CLAUDE.md           # Claude Code integration tips
-├── package.json.template   # Template package.json
-├── wrangler.toml.template  # Template wrangler config
-└── tsconfig.json          # TypeScript configuration
-```
+### 🏗️ Production-Ready
+- **Stateless transport**: no session persistence, scales to zero
+- **Multi-environment**: `project-dev` / `project-staging` / `project` stable naming
+- **TypeScript strict**: full type safety with Zod schemas on tool parameters
+- **SemVer + git metadata**: injected at build time, no runtime FS access
 
 ## 🔧 Creating a Provider
 
-1. **Create provider directory**: `src/providers/your-service/`
-2. **Implement API client**: Connect to your service's REST API
-3. **Create server factory**: Register MCP tools using Zod schemas  
-4. **Update worker.ts**: Import and use your provider
-5. **Test locally**: `npm run dev` and curl the endpoints
+1. Create `src/providers/your-service/` with three files:
+   - `api.ts` — REST API client
+   - `factory.ts` — register MCP tools with Zod schemas
+   - `index.ts` — export the `MCPProvider` object
+2. Update `worker.ts` to import your provider (one line change)
+3. Run `npm run dev` and curl `/mcp`
 
-See [docs/PROVIDERS.md](template/docs/PROVIDERS.md) for detailed instructions.
+See [docs/PROVIDERS.md](template/docs/PROVIDERS.md) for a full walkthrough.
 
-## 🌍 Environment Setup
+## 🌍 Environments
 
-The template supports three environments with stable naming:
-
-- **Development**: `your-project-dev` 
-- **Staging**: `your-project-staging`
-- **Production**: `your-project`
-
-Deploy with:
 ```bash
-npm run deploy:development
-npm run deploy:staging  
-npm run deploy:production
+npm run deploy:development   # → your-project-dev.workers.dev
+npm run deploy:staging       # → your-project-staging.workers.dev
+npm run deploy:production    # → your-project.workers.dev
 ```
 
-## 📖 Documentation
+## 📖 Docs
 
-- **[USAGE.md](template/docs/USAGE.md)** - Quick start and testing
-- **[PROVIDERS.md](template/docs/PROVIDERS.md)** - Creating custom providers
-- **[CLAUDE.md](template/docs/CLAUDE.md)** - Claude Code integration
+- [USAGE.md](template/docs/USAGE.md) — curl examples and local testing
+- [PROVIDERS.md](template/docs/PROVIDERS.md) — building custom providers
+- [CLAUDE.md](template/docs/CLAUDE.md) — Claude Code integration
 
-## ✨ Features
+## License
 
-### MCP Protocol Support
-- ✅ **Initialize** - Server info with stable naming
-- ✅ **Tools/List** - Dynamic tool discovery  
-- ✅ **Tools/Call** - Parameterized tool execution
-- ✅ **Error Handling** - Proper JSON-RPC error responses
-
-### OAuth 2.1 Authentication
-- ✅ **Dynamic Client Registration** - No manual OAuth setup needed
-- ✅ **MCP Specification Compliant** - Follows official auth standards
-- ✅ **Secure Credential Storage** - KV namespace isolation per environment
-- ✅ **Claude.ai Compatible** - Works with web/mobile connectors out-of-the-box
-
-### Cloudflare Workers Optimized
-- ✅ **Stateless Transport** - No session persistence needed
-- ✅ **Node.js Compatibility** - Shims for MCP SDK
-- ✅ **Build-time Version** - No runtime file system access
-- ✅ **Professional Deployment** - Git metadata tracking
-- ✅ **Multi-Environment Setup** - Development/staging/production ready
-
-### Claude Integration Ready
-- ✅ **WebSocket Support** - Optional for Claude web UI
-- ✅ **CORS Headers** - Proper cross-origin handling
-- ✅ **Stable URLs** - No connector reconfiguration needed
-- ✅ **OAuth 2.1 DCR** - Leave OAuth fields empty, authentication handled automatically
-
-## 🎯 Use Cases
-
-This template can be used to create MCP servers for various types of services:
-
-- **Task Management** - Projects, tasks, and workflows
-- **Team Communication** - Messages, channels, and notifications  
-- **Development Tools** - Code repositories, issues, and CI/CD
-- **Content Management** - Documents, notes, and knowledge bases
-- **Business Applications** - CRM, analytics, and reporting tools
-
-Each provider follows the same pattern but connects to different APIs.
-
-## 📄 License
-
-MIT License - See template files for details.
+MIT
